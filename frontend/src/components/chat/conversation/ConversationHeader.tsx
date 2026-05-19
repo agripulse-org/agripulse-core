@@ -62,6 +62,7 @@ export function ConversationHeader({
         {onDelete && (
           <button
             onClick={onDelete}
+            data-testid="conversation-delete-button"
             className="p-2 hover:bg-destructive/10 text-destructive rounded-lg transition-all"
           >
             <Trash2 className="w-5 h-5" />

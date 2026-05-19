@@ -57,6 +57,8 @@ export function ConversationsList({
             {sortedSessions.map((session) => (
               <motion.div
                 key={session.id}
+                data-testid="session-item"
+                data-session-id={session.id}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className={`
@@ -75,7 +77,7 @@ export function ConversationsList({
                 )}
 
                 <div className="flex items-start gap-2 mb-1">
-                  <MessageSquare className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                  <MessageSquare className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                   <h4 className="text-sm font-medium line-clamp-1 flex-1 pr-6">
                     {session.title ?? t("chat.newConversation")}
                   </h4>

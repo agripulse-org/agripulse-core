@@ -115,6 +115,7 @@ function NotesRoute() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
+          data-testid="add-note-button"
           className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-lg"
         >
           <Plus className="w-5 h-5" />
@@ -129,6 +130,7 @@ function NotesRoute() {
             value={localQ}
             onChange={(e) => setLocalQ(e.target.value)}
             placeholder={t("notes.searchPlaceholder")}
+            data-testid="notes-search-input"
             className="w-full pl-10 pr-3 py-2 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
         </div>
@@ -249,7 +251,11 @@ function NoteCard({
   const { t } = useTranslation();
 
   return (
-    <Card className="h-full cursor-pointer hover:shadow-md transition-all" onClick={onOpen}>
+    <Card
+      className="h-full cursor-pointer hover:shadow-md transition-all"
+      data-testid="note-card"
+      onClick={onOpen}
+    >
       <CardHeader className="border-b border-border">
         <CardTitle className="line-clamp-2">{note.title}</CardTitle>
         <CardDescription>
@@ -270,6 +276,7 @@ function NoteCard({
                 e.stopPropagation();
                 onEdit();
               }}
+              data-testid="note-edit-button"
               className="p-2 hover:bg-muted rounded-lg transition-all text-muted-foreground hover:text-foreground"
               aria-label={t("common.edit")}
             >
@@ -281,6 +288,7 @@ function NoteCard({
                 e.stopPropagation();
                 onDelete();
               }}
+              data-testid="note-delete-button"
               className="p-2 hover:bg-destructive/10 text-destructive rounded-lg transition-all disabled:opacity-50"
               aria-label={t("common.delete")}
             >

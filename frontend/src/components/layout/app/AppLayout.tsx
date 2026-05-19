@@ -126,6 +126,7 @@ export function AppLayout() {
                   key={item.path}
                   to={item.path}
                   onClick={() => setIsSidebarOpen(false)}
+                  data-testid={`nav-${item.path.replace("/", "") || "dashboard"}`}
                   className={`
                     flex items-center gap-3 px-4 py-3 rounded-lg transition-all
                     ${
@@ -164,6 +165,7 @@ export function AppLayout() {
           </Link>
           <button
             onClick={toggleLanguage}
+            data-testid="lang-toggle"
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all"
           >
             <Globe className="w-5 h-5" />
@@ -172,6 +174,7 @@ export function AppLayout() {
           <button
             onClick={handleLogout}
             disabled={isLoggingOut}
+            data-testid="logout-button"
             className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-foreground hover:bg-muted transition-all"
           >
             <LogOut className="w-5 h-5" />

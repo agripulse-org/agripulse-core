@@ -111,6 +111,7 @@ export function SoilDetailsPage() {
 
             <button
               onClick={() => navigate({ to: "/soils/$soilId/edit", params: { soilId: id } })}
+              data-testid="edit-soil-button"
               className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-lg transition-all"
             >
               <Edit className="w-4 h-4" />
@@ -130,6 +131,7 @@ export function SoilDetailsPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
+                  data-testid={`tab-${tab.id}`}
                   className={cn(
                     "flex items-center gap-2 px-6 py-4 border-b-2 transition-all whitespace-nowrap",
                     activeTab === tab.id

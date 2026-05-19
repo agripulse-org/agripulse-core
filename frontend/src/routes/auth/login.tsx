@@ -139,6 +139,7 @@ function LoginRoute() {
             <input
               type="email"
               {...register("email")}
+              data-testid="login-email"
               className="w-full pl-11 pr-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
             />
           </div>
@@ -154,6 +155,7 @@ function LoginRoute() {
             <input
               type="password"
               {...register("password")}
+              data-testid="login-password"
               className="w-full pl-11 pr-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
             />
           </div>
@@ -167,6 +169,7 @@ function LoginRoute() {
         <button
           type="submit"
           disabled={!isLoaded || isSubmitting}
+          data-testid="login-submit"
           className="w-full bg-primary text-primary-foreground py-3 rounded-xl hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl"
         >
           {isSubmitting ? t("common.signingIn") : t("auth.login")}

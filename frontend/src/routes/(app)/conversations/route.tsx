@@ -50,6 +50,7 @@ function ConversationsLayout() {
             <h2 className="font-semibold">{t("chat.aiConversationsTitle")}</h2>
             <button
               onClick={handleNewConversation}
+              data-testid="new-conversation-button"
               className="p-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all"
             >
               <Plus className="w-5 h-5" />

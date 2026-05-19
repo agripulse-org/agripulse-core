@@ -30,6 +30,7 @@ export function SoilAnalysesTab({ soilId, analyses }: SoilAnalysesTabProps) {
         <h2 className="text-2xl">{t("soils.details.allAnalyses")}</h2>
 
         <button
+          data-testid="new-analysis-button"
           className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-lg"
           onClick={() => setShowModal(true)}
         >
@@ -88,6 +89,7 @@ function AnalysisCard({ soilId, analysis, delay }: AnalysisCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
+      data-testid="analysis-card"
       onClick={() =>
         navigate({
           to: "/soils/$soilId/analyses/$analysisId",
@@ -110,6 +112,8 @@ function AnalysisCard({ soilId, analysis, delay }: AnalysisCardProps) {
           )}
 
           <div
+            data-testid="analysis-status"
+            data-status={analysis.status}
             className={cn(
               "w-10 h-10 rounded-lg flex items-center justify-center",
               isPending ? "bg-amber-500/10" : isFailed ? "bg-destructive/10" : "bg-primary/10",

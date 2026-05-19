@@ -63,6 +63,7 @@ export function ConversationInput({
               onKeyDown={handleKeyPress}
               placeholder={placeholder ?? t("chat.placeholder")}
               rows={1}
+              data-testid="chat-input"
               className="flex-1 min-w-0 px-4 py-3 bg-transparent focus:outline-none resize-none placeholder:truncate"
               style={{ minHeight: "48px", maxHeight: "120px" }}
               disabled={disabled}
@@ -74,6 +75,7 @@ export function ConversationInput({
         <button
           onClick={handleSend}
           disabled={!input.trim() || disabled}
+          data-testid="chat-send-button"
           className="px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg self-end"
         >
           {disabled ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}

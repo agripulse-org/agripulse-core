@@ -32,6 +32,7 @@ export function NewAnalysisModal({ soilId, onClose, onImportSuccess }: NewAnalys
         <div className="flex gap-2 mb-6 p-1 bg-muted rounded-xl">
           <button
             onClick={() => setMode("auto")}
+            data-testid="mode-auto-button"
             className={cn(
               "flex-1 px-4 py-2 rounded-lg transition-all",
               mode === "auto"
@@ -43,6 +44,7 @@ export function NewAnalysisModal({ soilId, onClose, onImportSuccess }: NewAnalys
           </button>
           <button
             onClick={() => setMode("import")}
+            data-testid="mode-import-button"
             className={cn(
               "flex-1 px-4 py-2 rounded-lg transition-all",
               mode === "import"
@@ -114,6 +116,7 @@ function AutoLoadTab({ soilId, onClose }: AutoLoadTabProps) {
         <button
           key={option.value}
           onClick={() => setSelectedDepth(option.value)}
+          data-testid={`depth-option-${option.value}`}
           className={cn(
             "w-full p-4 rounded-xl border-2 transition-all text-left",
             selectedDepth === option.value
@@ -139,6 +142,7 @@ function AutoLoadTab({ soilId, onClose }: AutoLoadTabProps) {
       <div className="flex gap-3 pt-4">
         <button
           onClick={onClose}
+          data-testid="analysis-cancel-button"
           className="flex-1 px-4 py-3 border border-border rounded-xl hover:bg-muted transition-all"
         >
           {t("common.cancel")}
@@ -147,6 +151,7 @@ function AutoLoadTab({ soilId, onClose }: AutoLoadTabProps) {
         <button
           onClick={handleCreate}
           disabled={!selectedDepth || createMutation.isPending}
+          data-testid="create-analysis-button"
           className="flex-1 px-4 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50 shadow-lg"
         >
           {createMutation.isPending ? t("common.loading") : t("soils.details.createAnalysis")}
@@ -237,6 +242,7 @@ function ImportCsvTab({ soilId, onClose, onSuccess }: ImportCsvTabProps) {
           type="file"
           accept=".csv"
           onChange={handleFileInput}
+          data-testid="csv-file-input"
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           disabled={uploadMutation.isPending}
         />
