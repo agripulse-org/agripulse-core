@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { useChatStream } from "@/data/chatbot";
 import { uid } from "@/lib/utils";
+import { APIError } from "@/services/apiClient";
 import type { ChatMessageModel } from "@/services/chatbot";
 
 export interface ChatMessage {
@@ -69,14 +71,18 @@ export function useChatMessages(options?: UseChatMessagesOptions) {
         if (options?.persistedMessages !== undefined) setLocalMessages([]);
         onDone?.(sid);
       },
-      onError: () =>
+      onError: (error: Error) => {
+        const isRateLimit = error instanceof APIError && error.statusCode === 429;
+        if (isRateLimit) toast.error(t("chat.rateLimitError"));
+
         setLocalMessages((msgs) =>
           msgs.map((m) =>
             m.id === assistantId && m.content === ""
-              ? { ...m, content: t("chat.errorMessage") }
+              ? { ...m, content: t(isRateLimit ? "chat.rateLimitError" : "chat.errorMessage") }
               : m,
           ),
-        ),
+        );
+      },
     });
   };
 

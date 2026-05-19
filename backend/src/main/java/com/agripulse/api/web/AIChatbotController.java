@@ -2,6 +2,7 @@ package com.agripulse.api.web;
 
 import com.agripulse.api.dto.chat.*;
 import com.agripulse.api.model.domain.UserId;
+import com.agripulse.api.service.ChatRateLimiter;
 import com.agripulse.api.service.ChatSessionService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ import java.util.UUID;
 public class AIChatbotController {
 
     private final ChatSessionService chatSessionService;
+    private final ChatRateLimiter chatRateLimiter;
 
     @PostMapping
     public ResponseEntity<ChatSessionDetailsDTO> createSession(
@@ -75,6 +77,8 @@ public class AIChatbotController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID sessionId,
             @Valid @RequestBody SendChatMessageDTO request) {
+        chatRateLimiter.checkRateLimit(jwt.getSubject());
+        
         var userId = UserId.of(jwt.getSubject());
         return chatSessionService.sendMessage(userId, sessionId, request.message());
     }

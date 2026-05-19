@@ -300,6 +300,7 @@
   "chat.thinking": "Thinking...",
   "chat.welcomeMessage": "Hello! I'm your agricultural AI assistant. I can help you with questions about crops, planting seasons, soil conditions, and general farming topics. How can I help you today?",
   "chat.errorMessage": "Sorry, something went wrong. Please try again.",
+  "chat.rateLimitError": "You've sent too many messages. Please wait a moment before trying again.",
   "chat.newConversation": "New Conversation",
   "chat.deleteTitle": "Delete Conversation",
   "chat.deleteDescription": "Are you sure you want to delete \"{{title}}\"? This action cannot be undone.",
