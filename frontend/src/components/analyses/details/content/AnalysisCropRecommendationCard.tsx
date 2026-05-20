@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
+import { Layers } from "lucide-react";
+import type { ParseKeys } from "i18next";
 import { useFormatters } from "@/hooks/useFormatters";
 import { CROP_TYPE_MAP } from "@/lib/constants";
 import type { AnalysisCropRecommendation } from "@/services/soil-analysis/models";
@@ -27,11 +30,20 @@ export function AnalysisCropRecommendationCard({
   delay,
   imageFallback = "🌱",
 }: AnalysisCropRecommendationCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { percent } = useFormatters();
+  const [expanded, setExpanded] = useState(false);
 
   const cropMeta = CROP_TYPE_MAP[recommendation.crop];
   const score = recommendation.confidencePercentage;
+  const cropSlug = recommendation.crop;
+
+  const descKey = `cropDetails.${cropSlug}.description` as ParseKeys;
+  const fertKey = `cropDetails.${cropSlug}.fertilizer` as ParseKeys;
+  const insectKey = `cropDetails.${cropSlug}.insects`;
+  const insectContent = i18n.exists(insectKey)
+    ? t(insectKey as ParseKeys)
+    : t("cropDetails.noInsectData");
 
   return (
     <motion.div
@@ -63,9 +75,19 @@ export function AnalysisCropRecommendationCard({
           </div>
         </div>
 
-        <div className="text-right shrink-0 ml-4">
-          <div className={`text-2xl mb-1 ${scoreTextClass(score)}`}>{percent(score)}</div>
-          <p className="text-xs text-muted-foreground">{t("analysis.details.compatibility")}</p>
+        <div className="flex items-start gap-3 shrink-0 ml-4">
+          <div className="text-right">
+            <div className={`text-2xl mb-1 ${scoreTextClass(score)}`}>{percent(score)}</div>
+            <p className="text-xs text-muted-foreground">{t("analysis.details.compatibility")}</p>
+          </div>
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="p-1.5 rounded-md hover:bg-muted transition-colors mt-1"
+            aria-label={t("cropDetails.toggleDetails")}
+            aria-expanded={expanded}
+          >
+            <Layers className="w-4 h-4 text-muted-foreground" />
+          </button>
         </div>
       </div>
 
@@ -77,6 +99,49 @@ export function AnalysisCropRecommendationCard({
           className={`h-full ${scoreColorClass(score)} rounded-full`}
         />
       </div>
+
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            style={{ overflow: "hidden" }}
+          >
+            <div className="mt-4 pt-4 border-t border-border space-y-4">
+              <div>
+                <h4 className="text-sm font-medium text-foreground mb-1">
+                  {t("cropDetails.description")}
+                </h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {i18n.exists(descKey) ? t(descKey) : ""}
+                </p>
+              </div>
+
+              <div className="border-t border-border/50" />
+
+              <div>
+                <h4 className="text-sm font-medium text-foreground mb-1">
+                  {t("cropDetails.fertilizer")}
+                </h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {i18n.exists(fertKey) ? t(fertKey) : ""}
+                </p>
+              </div>
+
+              <div className="border-t border-border/50" />
+
+              <div>
+                <h4 className="text-sm font-medium text-foreground mb-1">
+                  {t("cropDetails.insects")}
+                </h4>
+                <p className="text-sm text-muted-foreground leading-relaxed">{insectContent}</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
