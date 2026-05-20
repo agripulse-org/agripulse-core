@@ -177,6 +177,7 @@ export function NoteFormModal({
               id="note-form-title"
               type="text"
               {...register("title")}
+              data-testid="note-title-input"
               className="w-full px-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"
               maxLength={255}
               autoFocus
@@ -193,6 +194,7 @@ export function NoteFormModal({
             <textarea
               id="note-form-description"
               {...register("description")}
+              data-testid="note-description-input"
               rows={8}
               className="w-full px-4 py-3 bg-input-background border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50 resize-y min-h-50"
             />
@@ -206,6 +208,7 @@ export function NoteFormModal({
               <input
                 type="text"
                 value={tagInput}
+                data-testid="note-tag-input"
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -255,6 +258,7 @@ export function NoteFormModal({
             <button
               type="button"
               onClick={onClose}
+              data-testid="note-cancel-button"
               className="flex-1 px-4 py-3 border border-border rounded-xl hover:bg-muted transition-all"
             >
               {t("common.cancel")}
@@ -262,6 +266,7 @@ export function NoteFormModal({
             <button
               type="submit"
               disabled={isSubmitting}
+              data-testid="note-submit-button"
               className="flex-1 px-4 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all disabled:opacity-50"
             >
               {isSubmitting ? t("common.loading") : t("common.save")}

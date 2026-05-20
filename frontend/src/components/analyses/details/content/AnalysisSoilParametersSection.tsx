@@ -70,6 +70,7 @@ export function AnalysisSoilParametersSection({ analysis }: AnalysisSoilParamete
 
   return (
     <motion.section
+      data-testid="soil-parameters-section"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="space-y-4 md:space-y-6"
@@ -108,6 +109,7 @@ export function AnalysisSoilParametersSection({ analysis }: AnalysisSoilParamete
         {soilParams.map((param) => (
           <AnalysisMetricCard
             key={param.key}
+            data-testid={`metric-${param.key}`}
             className={param.key === "soilTexture" ? "text-2xl" : ""}
             label={param.label}
             value={param.value}

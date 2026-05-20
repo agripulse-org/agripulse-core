@@ -36,6 +36,7 @@ export function AnalysisCropRecommendationCard({
   return (
     <motion.div
       key={recommendation.crop}
+      data-testid="recommendation-card"
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay }}

@@ -135,6 +135,7 @@ export function SoilProfileCreateForm({
                       <input
                         type="text"
                         {...register("name")}
+                        data-testid="soil-name-input"
                         className="w-full rounded-xl border border-border bg-input-background px-4 py-3 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
                       {errors.name?.message && (
@@ -149,6 +150,7 @@ export function SoilProfileCreateForm({
                       <textarea
                         rows={5}
                         {...register("description")}
+                        data-testid="soil-description-input"
                         placeholder={t("soils.descriptionPlaceholder")}
                         className="w-full resize-none rounded-xl border border-border bg-input-background px-4 py-3 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50"
                       />
@@ -190,6 +192,7 @@ export function SoilProfileCreateForm({
               <button
                 type="button"
                 onClick={handleBack}
+                data-testid="soil-back-button"
                 className="flex items-center justify-center gap-2 rounded-xl border border-border px-6 py-3 transition-all hover:bg-muted"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -205,6 +208,7 @@ export function SoilProfileCreateForm({
                   type="button"
                   onClick={handleNext}
                   disabled={!hasCoordinates || isSubmitting}
+                  data-testid="soil-next-button"
                   className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-primary-foreground shadow-lg transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <span>{t("soils.next")}</span>
@@ -214,6 +218,7 @@ export function SoilProfileCreateForm({
                 <button
                   type="submit"
                   disabled={isSubmitting}
+                  data-testid="soil-submit-button"
                   className="flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-primary-foreground shadow-lg transition-all hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSubmitting ? (

@@ -59,6 +59,7 @@ export function SoilLocationPicker({ latitude, longitude, onChange }: SoilLocati
           placeholder={t("soils.searchPlaceholder")}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
+          data-testid="location-search-input"
           className="w-full rounded-xl border border-border bg-input-background px-4 py-3 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50"
           onKeyDown={(event) => {
             if (event.key === "Enter") {
@@ -98,6 +99,7 @@ export function SoilLocationPicker({ latitude, longitude, onChange }: SoilLocati
               type="number"
               step="any"
               value={latitude}
+              data-testid="latitude-input"
               className="w-full rounded-xl border border-border bg-input-background px-4 py-3 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50"
               onChange={(event) => onChange({ latitude: event.target.value, longitude })}
             />
@@ -108,6 +110,7 @@ export function SoilLocationPicker({ latitude, longitude, onChange }: SoilLocati
               type="number"
               step="any"
               value={longitude}
+              data-testid="longitude-input"
               className="w-full rounded-xl border border-border bg-input-background px-4 py-3 transition-all focus:outline-none focus:ring-2 focus:ring-primary/50"
               onChange={(event) => onChange({ latitude, longitude: event.target.value })}
             />

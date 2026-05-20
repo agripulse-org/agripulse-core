@@ -51,6 +51,7 @@ function SoilsRoute() {
         </div>
         <button
           onClick={handleCreate}
+          data-testid="add-soil-button"
           className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-all shadow-lg"
         >
           <Plus className="w-5 h-5" />
@@ -72,6 +73,7 @@ function SoilsRoute() {
             return (
               <motion.div
                 key={soil.id}
+                data-testid="soil-card"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.1 }}
@@ -102,6 +104,7 @@ function SoilsRoute() {
                       event.stopPropagation();
                       handleOpenDetails(soil.id);
                     }}
+                    data-testid="view-soil-button"
                     className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all"
                   >
                     {t("soils.viewDetails")}
@@ -111,6 +114,7 @@ function SoilsRoute() {
                       event.stopPropagation();
                       handleEdit(soil.id);
                     }}
+                    data-testid="edit-soil-button"
                     className="px-4 py-2 border border-border rounded-lg hover:bg-muted transition-all"
                   >
                     <Edit className="w-4 h-4" />
@@ -120,6 +124,7 @@ function SoilsRoute() {
                       event.stopPropagation();
                       handleDelete(soil);
                     }}
+                    data-testid="delete-soil-button"
                     className="px-4 py-2 border border-destructive text-destructive rounded-lg hover:bg-destructive/10 transition-all"
                   >
                     <Trash2 className="w-4 h-4" />

@@ -49,9 +49,10 @@ export function ConfirmDialog<T>({
           {description && <AlertDialogDescription>{description(item)}</AlertDialogDescription>}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel data-testid="cancel-button">{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction
             onClick={handleConfirm}
+            data-testid="confirm-button"
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             autoFocus
           >

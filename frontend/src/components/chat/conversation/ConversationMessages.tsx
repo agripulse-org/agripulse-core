@@ -25,6 +25,7 @@ export function ConversationMessages({ messages, isStreaming }: ConversationMess
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
+          data-role={message.role}
           className={cn("flex gap-3", message.role === "user" ? "justify-end" : "justify-start")}
         >
           {message.role === "assistant" && (

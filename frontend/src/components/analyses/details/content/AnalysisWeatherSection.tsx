@@ -14,6 +14,7 @@ export function AnalysisWeatherSection({ analysis }: AnalysisWeatherSectionProps
 
   return (
     <motion.section
+      data-testid="weather-section"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 }}
@@ -22,6 +23,7 @@ export function AnalysisWeatherSection({ analysis }: AnalysisWeatherSectionProps
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <AnalysisMetricCard
+          data-testid="metric-temperature"
           label={t("analysis.details.temperature")}
           value={analysis.temperatureAvgC?.toFixed(1)}
           unit="°C"
@@ -41,6 +43,7 @@ export function AnalysisWeatherSection({ analysis }: AnalysisWeatherSectionProps
         </AnalysisMetricCard>
 
         <AnalysisMetricCard
+          data-testid="metric-humidity"
           label={t("analysis.details.humidity")}
           value={analysis.avgHumidityPercent?.toFixed(1)}
           unit="%"
@@ -52,6 +55,7 @@ export function AnalysisWeatherSection({ analysis }: AnalysisWeatherSectionProps
         />
 
         <AnalysisMetricCard
+          data-testid="metric-precipitation"
           label={t("analysis.details.precipitation")}
           value={analysis.totalPrecipitationMm?.toFixed(0)}
           unit="mm"
