@@ -16,7 +16,6 @@ export function ChatbotWidget({ onClose }: { onClose: () => void }) {
     initialMessages: [
       { id: "init", role: "assistant", content: t("chat.welcomeMessage"), timestamp: new Date() },
     ],
-    replaceOnSend: true,
   });
 
   const handleSend = async (content: string) => {
