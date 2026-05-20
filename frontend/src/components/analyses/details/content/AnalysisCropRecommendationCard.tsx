@@ -115,7 +115,7 @@ export function AnalysisCropRecommendationCard({
                   {t("cropDetails.description")}
                 </h4>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {i18n.exists(descKey) ? t(descKey) : ""}
+                  {i18n.exists(descKey) ? String(t(descKey)) : ""}
                 </p>
               </div>
 
@@ -126,7 +126,7 @@ export function AnalysisCropRecommendationCard({
                   {t("cropDetails.fertilizer")}
                 </h4>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {i18n.exists(fertKey) ? t(fertKey) : ""}
+                  {i18n.exists(fertKey) ? String(t(fertKey)) : ""}
                 </p>
               </div>
 
