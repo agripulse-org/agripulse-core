@@ -1,5 +1,9 @@
 package com.agripulse.api.model.domain;
 
+import com.agripulse.api.dto.soil_analysis.WeatherSlot;
+
+import java.util.List;
+
 public record WeatherData(
         double temperatureCelsius,
         Double temperatureMinCelsius,
@@ -7,5 +11,6 @@ public record WeatherData(
         int humidity,
         double windSpeedMs,
         String description,
-        Double rainLastHourMm
+        Double rainLastHourMm,
+        List<WeatherSlot> slots
 ) {}

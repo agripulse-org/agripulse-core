@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="weatherCharts">
+    <div th:if="${report.weatherSlots != null and not #lists.isEmpty(report.weatherSlots)}">
+
+        <!-- Temperature chart — full width, daily intervals -->
+        <div class="chart-wrap">
+            <div class="chart-label">Температура</div>
+            <canvas id="tempChart" style="width:100%; height:260px;"></canvas>
+        </div>
+
+        <!-- Humidity + Precipitation — two columns, daily intervals -->
+        <div style="display:flex; gap:16px; margin-top:16px;">
+            <div class="chart-wrap" style="flex:1; min-width:0; margin-top:0;">
+                <div class="chart-label">Влажност</div>
+                <canvas id="humidityChart" style="width:100%; height:200px;"></canvas>
+            </div>
+            <div class="chart-wrap" style="flex:1; min-width:0; margin-top:0;">
+                <div class="chart-label">Врнежи</div>
+                <canvas id="precipChart" style="width:100%; height:200px;"></canvas>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            (function () {
+                const slots = /*[[${report.weatherSlots}]]*/ [];
+
+                const labels = slots.map(function (s) {
+                    const d = new Date(s.timestamp * 1000);
+                    return String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0');
+                });
+
+                const avgTemps = slots.map(function (s) { return s.tempAvg; });
+                const minTemps = slots.map(function (s) { return s.tempMin; });
+                const maxTemps = slots.map(function (s) { return s.tempMax; });
+                const humidity = slots.map(function (s) { return s.humidity; });
+                const precip   = slots.map(function (s) { return s.precipitationMm; });
+
+                const commonX = {
+                    ticks: { font: { size: 8 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 16 },
+                    grid: { color: 'rgba(0,0,0,0.04)' }
+                };
+                const noAnimation = { animation: false, responsive: true };
+
+                // 1. Temperature
+                new Chart(document.getElementById('tempChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Мин. (°C)',
+                                data: minTemps,
+                                borderColor: '#a0b4c8',
+                                backgroundColor: 'transparent',
+                                borderWidth: 1.5,
+                                tension: 0.3,
+                                pointRadius: 2
+                            },
+                            {
+                                label: 'Просечна (°C)',
+                                data: avgTemps,
+                                borderColor: '#6b9d7a',
+                                backgroundColor: 'rgba(107,157,122,0.08)',
+                                borderWidth: 2,
+                                tension: 0.3,
+                                pointRadius: 2,
+                                fill: false
+                            },
+                            {
+                                label: 'Макс. (°C)',
+                                data: maxTemps,
+                                borderColor: '#c86f4e',
+                                backgroundColor: 'transparent',
+                                borderWidth: 1.5,
+                                tension: 0.3,
+                                pointRadius: 2
+                            }
+                        ]
+                    },
+                    options: Object.assign({}, noAnimation, {
+                        plugins: {
+                            legend: { position: 'top', labels: { font: { size: 10 }, boxWidth: 14, padding: 12 } }
+                        },
+                        scales: {
+                            x: commonX,
+                            y: {
+                                title: { display: true, text: '°C', font: { size: 10 } },
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                                ticks: { font: { size: 9 } }
+                            }
+                        }
+                    })
+                });
+
+                // 2. Humidity
+                new Chart(document.getElementById('humidityChart').getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Влажност (%)',
+                            data: humidity,
+                            borderColor: '#a0b4c8',
+                            backgroundColor: 'rgba(160,180,200,0.1)',
+                            borderWidth: 1.5,
+                            tension: 0.3,
+                            pointRadius: 2,
+                            fill: true
+                        }]
+                    },
+                    options: Object.assign({}, noAnimation, {
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: commonX,
+                            y: {
+                                min: 0,
+                                max: 100,
+                                title: { display: true, text: '%', font: { size: 10 } },
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                                ticks: { font: { size: 9 } }
+                            }
+                        }
+                    })
+                });
+
+                // 3. Precipitation
+                new Chart(document.getElementById('precipChart').getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Врнежи (mm)',
+                            data: precip,
+                            backgroundColor: 'rgba(100,149,180,0.45)',
+                            borderColor: 'rgba(100,149,180,0.7)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: Object.assign({}, noAnimation, {
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: commonX,
+                            y: {
+                                min: 0,
+                                title: { display: true, text: 'mm', font: { size: 10 } },
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                                ticks: { font: { size: 9 } }
+                            }
+                        }
+                    })
+                });
+            })();
+        </script>
+    </div>
+</th:block>
+</body>
+</html>

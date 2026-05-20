@@ -1,6 +1,7 @@
 package com.agripulse.api.model.domain;
 
 import com.agripulse.api.dto.soil_analysis.CropRecommendationResult;
+import com.agripulse.api.dto.soil_analysis.WeatherSlot;
 import com.agripulse.api.model.enums.AnalysisStatus;
 import com.agripulse.api.model.enums.CropType;
 import com.agripulse.api.model.enums.SoilDepth;
@@ -102,6 +103,10 @@ public class SoilAnalysis {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
     private List<CropRecommendationResult> cropRecommendations;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<WeatherSlot> weatherSlots;
 
     public SoilAnalysis(
             SoilProfile soilProfile,

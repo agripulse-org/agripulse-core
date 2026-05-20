@@ -48,6 +48,20 @@ class ExternalServicesIntegrationTest {
     }
 
     @Test
+    @EnabledIfEnvironmentVariable(named = "OPENWEATHER_API_KEY", matches = ".+")
+    void weatherService_returnsForecast() {
+        WeatherData data = weatherService.getWeatherForecastForLocation(LAT, LON);
+
+        System.out.println("Retrieved weather data: " + data);
+
+        assertThat(data).isNotNull();
+        assertThat(data.temperatureCelsius()).isBetween(-60.0, 60.0);
+        assertThat(data.humidity()).isBetween(0, 100);
+        assertThat(data.windSpeedMs()).isGreaterThanOrEqualTo(0.0);
+        assertThat(data.description()).isNotNull();
+    }
+
+    @Test
     void soilGridsService_returnsSoilPropertiesForTopsoil() {
         SoilProperties props = soilPropertiesService.getPropertiesForLocation(LAT, LON, "0-5cm");
 

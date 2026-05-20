@@ -170,6 +170,7 @@ public class SoilAnalysisProcessorImpl implements SoilAnalysisProcessor {
         analysis.setTemperatureMaxC(weather.temperatureMaxCelsius());
         analysis.setAvgHumidityPercent((double) weather.humidity());
         analysis.setTotalPrecipitationMm(weather.rainLastHourMm());
+        analysis.setWeatherSlots(weather.slots());
     }
 
     private boolean hasSoilData(SoilAnalysis analysis) {

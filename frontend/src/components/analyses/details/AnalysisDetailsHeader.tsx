@@ -60,15 +60,17 @@ export function AnalysisDetailsHeader({
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-            <button
-              onClick={onDownloadClick}
-              disabled={isDownloading}
-              className="flex items-center justify-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">{t("analysis.details.downloadPDF")}</span>
-              <span className="sm:hidden">{t("analysis.details.downloadPDFShort")}</span>
-            </button>
+            {analysis.status === "FINISHED" && (
+              <button
+                onClick={onDownloadClick}
+                disabled={isDownloading}
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-lg transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                <Download className="w-4 h-4" />
+                <span className="hidden sm:inline">{t("analysis.details.downloadPDF")}</span>
+                <span className="sm:hidden">{t("analysis.details.downloadPDFShort")}</span>
+              </button>
+            )}
 
             <button
               onClick={onDeleteClick}

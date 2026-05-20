@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8" />
     <title>Извештај за анализа на почва</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
     <style>
         body {
             font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
             color: #333;
             margin: 0;
-            padding: 40px;
+            padding: 20px;
             background-color: #fff;
         }
         .header {
@@ -83,12 +84,17 @@
             height: 2.5em;
             overflow: hidden;
         }
+        .stat-unit {
+            font-size: 11px;
+            color: #bdbdbd;
+            margin-top: 3px;
+        }
         .recommendations {
             margin-top: 30px;
         }
         .rec-item {
-            background-color: #e8f5e9;
-            border: 1px solid #c8e6c9;
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
             padding: 15px;
             border-radius: 5px;
             margin-bottom: 10px;
@@ -99,14 +105,34 @@
             color: #2e7d32;
         }
         .rec-score {
-            float: right;
             font-weight: bold;
-            background-color: #2e7d32;
             color: white;
             padding: 3px 8px;
             border-radius: 12px;
             font-size: 14px;
+            white-space: nowrap;
         }
+        .rec-score-green { background-color: #2e7d32; }
+        .rec-score-gray  { background-color: #9e9e9e; }
+        .rec-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .progress-track {
+            background: #e0e0e0;
+            border-radius: 6px;
+            height: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+        }
+        .bar-green  { background-color: #2e7d32; }
+        .bar-amber  { background-color: #f59e0b; }
+        .bar-red    { background-color: #c62828; }
         .footer {
             margin-top: 50px;
             text-align: center;
@@ -114,6 +140,9 @@
             color: #999;
             border-top: 1px solid #eee;
             padding-top: 20px;
+        }
+        .footer-disclaimer {
+            margin-bottom: 10px;
         }
         .location-city {
             font-size: 15px;
@@ -124,6 +153,66 @@
             font-size: 13px;
             color: #777;
             margin-top: 2px;
+        }
+        .texture-bar-wrap {
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .texture-bar-label {
+            font-size: 13px;
+            color: #757575;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 12px;
+        }
+        .texture-bar-track {
+            display: flex;
+            height: 24px;
+            border-radius: 6px;
+            overflow: hidden;
+            gap: 2px;
+            margin-bottom: 14px;
+        }
+        .texture-bar-legend {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+        .texture-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .texture-legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+        .texture-legend-muted {
+            color: #757575;
+        }
+        .texture-legend-value {
+            font-weight: 600;
+        }
+        .chart-wrap {
+            margin-top: 24px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            background: #fafafa;
+            box-sizing: border-box;
+        }
+        .chart-label {
+            font-size: 13px;
+            color: #757575;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 14px;
         }
     </style>
 </head>
@@ -157,28 +246,71 @@
     </div>
 </div>
 
+<div th:if="${report.sandContent != null or report.siltContent != null or report.clayContent != null}"
+     class="texture-bar-wrap">
+    <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px;">
+        <div class="texture-bar-label" style="margin-bottom:0;">Состав на текстурата</div>
+        <div th:if="${report.soilTextureName != null}"
+             style="font-weight:bold; font-size:14px; color:#333;"
+             th:text="${report.soilTextureName}"></div>
+    </div>
+    <div class="texture-bar-track">
+        <div th:if="${report.sandContent != null}"
+             th:style="'width:' + ${report.sandContent} + '%; background-color:#d4a574;'"></div>
+        <div th:if="${report.siltContent != null}"
+             th:style="'width:' + ${report.siltContent} + '%; background-color:#6b9d7a;'"></div>
+        <div th:if="${report.clayContent != null}"
+             th:style="'width:' + ${report.clayContent} + '%; background-color:#8b6f47;'"></div>
+    </div>
+    <div class="texture-bar-legend">
+        <div class="texture-legend-item">
+            <div class="texture-legend-swatch" style="background:#d4a574;"></div>
+            <span class="texture-legend-muted">Песок</span>
+            <span class="texture-legend-value"
+                  th:text="${report.sandContent != null ? #numbers.formatDecimal(report.sandContent, 1, 1) + '%' : '—'}"></span>
+        </div>
+        <div class="texture-legend-item">
+            <div class="texture-legend-swatch" style="background:#6b9d7a;"></div>
+            <span class="texture-legend-muted">Прашина</span>
+            <span class="texture-legend-value"
+                  th:text="${report.siltContent != null ? #numbers.formatDecimal(report.siltContent, 1, 1) + '%' : '—'}"></span>
+        </div>
+        <div class="texture-legend-item">
+            <div class="texture-legend-swatch" style="background:#8b6f47;"></div>
+            <span class="texture-legend-muted">Глина</span>
+            <span class="texture-legend-value"
+                  th:text="${report.clayContent != null ? #numbers.formatDecimal(report.clayContent, 1, 1) + '%' : '—'}"></span>
+        </div>
+    </div>
+</div>
+
 <div class="section-title">Својства на почвата</div>
 <div class="stats-grid">
     <div class="row">
         <div class="stat-box">
             <div class="stat-label">pH Ниво</div>
             <div class="stat-value" th:text="${report.ph != null ? #numbers.formatDecimal(report.ph, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.ph != null}">pH</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Азот</div>
             <div class="stat-value" th:text="${report.nitrogen != null ? #numbers.formatDecimal(report.nitrogen, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.nitrogen != null}">g/kg</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Органски јаглерод</div>
             <div class="stat-value" th:text="${report.organicCarbon != null ? #numbers.formatDecimal(report.organicCarbon, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.organicCarbon != null}">g/kg</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Волуменска густина</div>
             <div class="stat-value" th:text="${report.bulkDensity != null ? #numbers.formatDecimal(report.bulkDensity, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.bulkDensity != null}">g/cm³</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">КЕК</div>
             <div class="stat-value" th:text="${report.cec != null ? #numbers.formatDecimal(report.cec, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.cec != null}">mmol/kg</div>
         </div>
     </div>
 </div>
@@ -187,23 +319,26 @@
     <div class="row">
         <div class="stat-box">
             <div class="stat-label">Песок</div>
-            <div class="stat-value" th:text="${report.sandContent != null ? #numbers.formatDecimal(report.sandContent, 1, 2) + '%' : '-'}"></div>
+            <div class="stat-value" th:text="${report.sandContent != null ? #numbers.formatDecimal(report.sandContent, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.sandContent != null}">g/kg</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Прашина</div>
-            <div class="stat-value" th:text="${report.siltContent != null ? #numbers.formatDecimal(report.siltContent, 1, 2) + '%' : '-'}"></div>
+            <div class="stat-value" th:text="${report.siltContent != null ? #numbers.formatDecimal(report.siltContent, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.siltContent != null}">g/kg</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Глина</div>
-            <div class="stat-value" th:text="${report.clayContent != null ? #numbers.formatDecimal(report.clayContent, 1, 2) + '%' : '-'}"></div>
+            <div class="stat-value" th:text="${report.clayContent != null ? #numbers.formatDecimal(report.clayContent, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.clayContent != null}">g/kg</div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Груби фрагменти</div>
-            <div class="stat-value" th:text="${report.coarseFragments != null ? #numbers.formatDecimal(report.coarseFragments, 1, 2) + '%' : '-'}"></div>
+            <div class="stat-value" th:text="${report.coarseFragments != null ? #numbers.formatDecimal(report.coarseFragments, 1, 1) + '%' : '-'}"></div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Растворлива вода</div>
-            <div class="stat-value" th:text="${report.plantAvailableWater != null ? #numbers.formatDecimal(report.plantAvailableWater, 1, 2) : '-'}"></div>
+            <div class="stat-value" th:text="${report.plantAvailableWater != null ? #numbers.formatDecimal(report.plantAvailableWater, 1, 1) + '%' : '-'}"></div>
         </div>
     </div>
 </div>
@@ -212,34 +347,44 @@
 <div class="stats-grid">
     <div class="row">
         <div class="stat-box">
-            <div class="stat-label">Просечна температура</div>
-            <div class="stat-value" th:text="${report.temperatureAvgC != null ? #numbers.formatDecimal(report.temperatureAvgC, 1, 2) + ' °C' : '-'}"></div>
+            <div class="stat-label">Мин. температура</div>
+            <div class="stat-value" th:text="${report.temperatureMinC != null ? #numbers.formatDecimal(report.temperatureMinC, 1, 1) + ' °C' : '-'}"></div>
         </div>
         <div class="stat-box">
-            <div class="stat-label">Мин. температура</div>
-            <div class="stat-value" th:text="${report.temperatureMinC != null ? #numbers.formatDecimal(report.temperatureMinC, 1, 2) + ' °C' : '-'}"></div>
+            <div class="stat-label">Просечна температура</div>
+            <div class="stat-value" th:text="${report.temperatureAvgC != null ? #numbers.formatDecimal(report.temperatureAvgC, 1, 1) + ' °C' : '-'}"></div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Макс. температура</div>
-            <div class="stat-value" th:text="${report.temperatureMaxC != null ? #numbers.formatDecimal(report.temperatureMaxC, 1, 2) + ' °C' : '-'}"></div>
+            <div class="stat-value" th:text="${report.temperatureMaxC != null ? #numbers.formatDecimal(report.temperatureMaxC, 1, 1) + ' °C' : '-'}"></div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Влажност</div>
-            <div class="stat-value" th:text="${report.avgHumidityPercent != null ? #numbers.formatDecimal(report.avgHumidityPercent, 1, 2) + '%' : '-'}"></div>
+            <div class="stat-value" th:text="${report.avgHumidityPercent != null ? #numbers.formatDecimal(report.avgHumidityPercent, 1, 1) + '%' : '-'}"></div>
         </div>
         <div class="stat-box">
             <div class="stat-label">Врнежи</div>
-            <div class="stat-value" th:text="${report.totalPrecipitationMm != null ? #numbers.formatDecimal(report.totalPrecipitationMm, 1, 2) + ' mm' : '-'}"></div>
+            <div class="stat-value" th:text="${report.totalPrecipitationMm != null ? #numbers.formatDecimal(report.totalPrecipitationMm, 1, 2) : '-'}"></div>
+            <div class="stat-unit" th:if="${report.totalPrecipitationMm != null}">mm</div>
         </div>
     </div>
 </div>
 
+<th:block th:replace="~{soil-analysis-report-charts :: weatherCharts}"></th:block>
+
 <div class="section-title">AI Препораки за култури</div>
 <div class="recommendations">
-    <div th:each="rec : ${report.recommendations}" class="rec-item">
-        <span class="rec-score"
-              th:text="${#numbers.formatDecimal(rec.compatibility_score * 100, 0, 0) + '% совпаѓање'}"></span>
-        <div class="rec-name" th:text="${rec.crop_name}"></div>
+    <div th:each="rec, iterStat : ${report.recommendations}" class="rec-item">
+        <div class="rec-header">
+            <div class="rec-name" th:text="${rec.cropName}"></div>
+            <span th:class="${iterStat.index < 3 ? 'rec-score rec-score-green' : 'rec-score rec-score-gray'}"
+                  th:text="${#numbers.formatDecimal(rec.compatibilityScore, 0, 0) + '% совпаѓање'}"></span>
+        </div>
+        <div class="progress-track">
+            <div class="progress-fill"
+                 th:classappend="${rec.compatibilityScore >= 70 ? 'bar-green' : (rec.compatibilityScore >= 30 ? 'bar-amber' : 'bar-red')}"
+                 th:style="'width:' + ${rec.compatibilityScore} + '%'"></div>
+        </div>
     </div>
     <div th:if="${#lists.isEmpty(report.recommendations)}">
         <p>Нема достапни препораки за овој профил.</p>
@@ -247,8 +392,8 @@
 </div>
 
 <div class="footer">
-    AgriPulse AI Сервис | Овој извештај е автоматски генериран врз основа на
-    SoilGrids податоци и модели за машинско учење.
+    <div class="footer-disclaimer">Овој извештај е автоматски генериран врз основа на SoilGrids податоци и модели за машинско учење.</div>
+    <div>AgriPulse AI Сервис</div>
 </div>
 
 </body>

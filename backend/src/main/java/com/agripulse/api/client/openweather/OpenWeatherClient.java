@@ -31,6 +31,7 @@ public interface OpenWeatherClient {
     ) {
         @JsonIgnoreProperties(ignoreUnknown = true)
         public record ForecastSlot(
+                @JsonProperty("dt") long dt,
                 @JsonProperty("main") OpenWeatherResponse.Main main,
                 @JsonProperty("rain") Rain3h rain
         ) {

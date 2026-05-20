@@ -1,6 +1,7 @@
 package com.agripulse.api.service.impl;
 
 import com.agripulse.api.client.openweather.OpenWeatherClient;
+import com.agripulse.api.dto.soil_analysis.WeatherSlot;
 import com.agripulse.api.model.domain.WeatherData;
 import com.agripulse.api.model.exceptions.WeatherFetchException;
 import com.agripulse.api.service.WeatherService;
@@ -54,7 +55,8 @@ public class WeatherServiceImpl implements WeatherService {
                 response.main().humidity(),
                 response.wind() != null ? response.wind().speed() : 0.0,
                 description,
-                rain
+                rain,
+                null
         );
     }
 
@@ -105,6 +107,22 @@ public class WeatherServiceImpl implements WeatherService {
                 .mapToDouble(s -> s.rain() != null && s.rain().threeHour() != null ? s.rain().threeHour() : 0.0)
                 .sum();
 
-        return new WeatherData(tempAvg, tempMin, tempMax, avgHumidity, 0.0, "", totalPrecipitation);
+        List<WeatherSlot> weatherSlots = slots.stream()
+                .map(this::toWeatherSlot)
+                .toList();
+
+        return new WeatherData(tempAvg, tempMin, tempMax, avgHumidity, 0.0, "", totalPrecipitation, weatherSlots);
+    }
+
+    private WeatherSlot toWeatherSlot(OpenWeatherClient.ForecastResponse.ForecastSlot slot) {
+        double precip = slot.rain() != null && slot.rain().threeHour() != null ? slot.rain().threeHour() : 0.0;
+        return new WeatherSlot(
+            slot.dt(), 
+            slot.main().temp(), 
+            slot.main().tempMin(), 
+            slot.main().tempMax(),
+            slot.main().humidity(), 
+            precip
+        );
     }
 }
