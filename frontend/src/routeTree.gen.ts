@@ -14,8 +14,10 @@ import { Route as appRouteRouteImport } from "./routes/(app)/route"
 import { Route as AuthIndexRouteImport } from "./routes/auth/index"
 import { Route as appIndexRouteImport } from "./routes/(app)/index"
 import { Route as AuthSsoCallbackRouteImport } from "./routes/auth/sso-callback"
+import { Route as AuthResetPasswordRouteImport } from "./routes/auth/reset-password"
 import { Route as AuthRegisterRouteImport } from "./routes/auth/register"
 import { Route as AuthLoginRouteImport } from "./routes/auth/login"
+import { Route as AuthForgotPasswordRouteImport } from "./routes/auth/forgot-password"
 import { Route as appProfileRouteImport } from "./routes/(app)/profile"
 import { Route as appNotesRouteImport } from "./routes/(app)/notes"
 import { Route as appConversationsRouteRouteImport } from "./routes/(app)/conversations/route"
@@ -52,6 +54,11 @@ const AuthSsoCallbackRoute = AuthSsoCallbackRouteImport.update({
   path: "/sso-callback",
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: "/reset-password",
+  path: "/reset-password",
+  getParentRoute: () => AuthRouteRoute,
+} as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: "/register",
   path: "/register",
@@ -60,6 +67,11 @@ const AuthRegisterRoute = AuthRegisterRouteImport.update({
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: "/login",
   path: "/login",
+  getParentRoute: () => AuthRouteRoute,
+} as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: "/forgot-password",
+  path: "/forgot-password",
   getParentRoute: () => AuthRouteRoute,
 } as any)
 const appProfileRoute = appProfileRouteImport.update({
@@ -125,8 +137,10 @@ export interface FileRoutesByFullPath {
   "/conversations": typeof appConversationsRouteRouteWithChildren
   "/notes": typeof appNotesRoute
   "/profile": typeof appProfileRoute
+  "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/register": typeof AuthRegisterRoute
+  "/auth/reset-password": typeof AuthResetPasswordRoute
   "/auth/sso-callback": typeof AuthSsoCallbackRoute
   "/": typeof appIndexRoute
   "/auth/": typeof AuthIndexRoute
@@ -142,8 +156,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/notes": typeof appNotesRoute
   "/profile": typeof appProfileRoute
+  "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/register": typeof AuthRegisterRoute
+  "/auth/reset-password": typeof AuthResetPasswordRoute
   "/auth/sso-callback": typeof AuthSsoCallbackRoute
   "/": typeof appIndexRoute
   "/auth": typeof AuthIndexRoute
@@ -163,8 +179,10 @@ export interface FileRoutesById {
   "/(app)/conversations": typeof appConversationsRouteRouteWithChildren
   "/(app)/notes": typeof appNotesRoute
   "/(app)/profile": typeof appProfileRoute
+  "/auth/forgot-password": typeof AuthForgotPasswordRoute
   "/auth/login": typeof AuthLoginRoute
   "/auth/register": typeof AuthRegisterRoute
+  "/auth/reset-password": typeof AuthResetPasswordRoute
   "/auth/sso-callback": typeof AuthSsoCallbackRoute
   "/(app)/": typeof appIndexRoute
   "/auth/": typeof AuthIndexRoute
@@ -184,8 +202,10 @@ export interface FileRouteTypes {
     | "/conversations"
     | "/notes"
     | "/profile"
+    | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/register"
+    | "/auth/reset-password"
     | "/auth/sso-callback"
     | "/"
     | "/auth/"
@@ -201,8 +221,10 @@ export interface FileRouteTypes {
   to:
     | "/notes"
     | "/profile"
+    | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/register"
+    | "/auth/reset-password"
     | "/auth/sso-callback"
     | "/"
     | "/auth"
@@ -221,8 +243,10 @@ export interface FileRouteTypes {
     | "/(app)/conversations"
     | "/(app)/notes"
     | "/(app)/profile"
+    | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/register"
+    | "/auth/reset-password"
     | "/auth/sso-callback"
     | "/(app)/"
     | "/auth/"
@@ -278,6 +302,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthSsoCallbackRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    "/auth/reset-password": {
+      id: "/auth/reset-password"
+      path: "/reset-password"
+      fullPath: "/auth/reset-password"
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
     "/auth/register": {
       id: "/auth/register"
       path: "/register"
@@ -290,6 +321,13 @@ declare module "@tanstack/react-router" {
       path: "/login"
       fullPath: "/auth/login"
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRouteRoute
+    }
+    "/auth/forgot-password": {
+      id: "/auth/forgot-password"
+      path: "/forgot-password"
+      fullPath: "/auth/forgot-password"
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
       parentRoute: typeof AuthRouteRoute
     }
     "/(app)/profile": {
@@ -418,15 +456,19 @@ const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
 )
 
 interface AuthRouteRouteChildren {
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegisterRoute: typeof AuthRegisterRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthSsoCallbackRoute: typeof AuthSsoCallbackRoute
   AuthIndexRoute: typeof AuthIndexRoute
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthSsoCallbackRoute: AuthSsoCallbackRoute,
   AuthIndexRoute: AuthIndexRoute,
 }

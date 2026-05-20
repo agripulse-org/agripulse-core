@@ -148,7 +148,12 @@ function LoginRoute() {
         </div>
 
         <div>
-          <label className="block text-sm mb-2 text-foreground">{t("auth.password")}</label>
+          <div className="flex items-center justify-between mb-2">
+            <label className="text-sm text-foreground">{t("auth.password")}</label>
+            <Link to="/auth/forgot-password" className="text-sm text-primary hover:underline">
+              {t("auth.forgotPassword")}
+            </Link>
+          </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
             <input
