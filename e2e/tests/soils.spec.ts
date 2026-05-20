@@ -14,8 +14,8 @@ test.describe("Soil Profiles", () => {
     await expect(page).toHaveURL("/soils/create");
 
     // Step 1: Set coordinates via latitude/longitude inputs
-    await page.getByTestId("latitude-input").fill("41.9981");
-    await page.getByTestId("longitude-input").fill("21.4254");
+    await page.getByTestId("latitude-input").fill("41.8780");
+    await page.getByTestId("longitude-input").fill("-93.0977");
 
     await page.getByTestId("soil-next-button").click();
 

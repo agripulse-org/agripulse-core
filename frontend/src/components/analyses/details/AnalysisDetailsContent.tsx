@@ -15,7 +15,10 @@ export function AnalysisDetailsContent({ analysis }: AnalysisDetailsContentProps
 
   if (analysis.status === "FAILED") {
     return (
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center py-24">
+      <div
+        data-testid="analysis-content-failed"
+        className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center py-24"
+      >
         <div className="text-center space-y-4">
           <XCircle className="w-12 h-12 text-destructive mx-auto" />
           <h2 className="text-2xl">{t("analysis.details.failed")}</h2>
@@ -30,7 +33,10 @@ export function AnalysisDetailsContent({ analysis }: AnalysisDetailsContentProps
   const hasSoilData = analysis.ph !== null && analysis.temperatureAvgC !== null;
   if (!hasSoilData && analysis.status === "PENDING") {
     return (
-      <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center py-24">
+      <div
+        data-testid="analysis-content-pending"
+        className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 flex flex-col items-center justify-center py-24"
+      >
         <div className="text-center space-y-4">
           <Loader2 className="w-12 h-12 text-primary mx-auto animate-spin" />
           <h2 className="text-2xl">{t("analysis.details.inProgress")}</h2>

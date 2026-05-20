@@ -8,6 +8,7 @@ interface AnalysisMetricCardProps {
   icon?: ReactNode;
   children?: ReactNode;
   className?: string;
+  "data-testid"?: string;
 }
 
 export function AnalysisMetricCard({
@@ -17,9 +18,13 @@ export function AnalysisMetricCard({
   icon,
   children,
   className,
+  "data-testid": dataTestId,
 }: AnalysisMetricCardProps) {
   return (
-    <div className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-all">
+    <div
+      data-testid={dataTestId}
+      className="bg-card border border-border rounded-xl p-6 hover:shadow-md transition-all"
+    >
       {icon ? (
         <div className="flex items-center gap-3 mb-4">
           {icon}
