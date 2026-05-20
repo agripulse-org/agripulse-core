@@ -117,14 +117,14 @@ public class SoilAnalysisController {
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<List<SoilAnalysisDTO>> uploadCsv(
+    public ResponseEntity<List<SoilAnalysisDTO>> uploadFile(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID soilProfileId,
             @RequestParam("file") MultipartFile file
     ) {
         UserId userId = UserId.of(jwt.getSubject());
 
-        List<SoilAnalysis> analyses = soilAnalysisService.uploadCsv(
+        List<SoilAnalysis> analyses = soilAnalysisService.uploadFile(
                 userId,
                 soilProfileId,
                 file

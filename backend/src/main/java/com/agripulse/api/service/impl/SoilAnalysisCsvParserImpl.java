@@ -6,7 +6,7 @@ import com.agripulse.api.model.enums.SoilDepth;
 import com.agripulse.api.model.exceptions.CsvRowLimitExceededException;
 import com.agripulse.api.model.value.Concentration;
 import com.agripulse.api.model.value.VolumetricWater;
-import com.agripulse.api.service.SoilAnalysisCsvParser;
+import com.agripulse.api.service.SoilAnalysisFileParser;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
@@ -22,7 +22,12 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class SoilAnalysisCsvParserImpl implements SoilAnalysisCsvParser {
+public class SoilAnalysisCsvParserImpl implements SoilAnalysisFileParser {
+
+    @Override
+    public boolean supports(String filename) {
+        return filename != null && filename.toLowerCase().endsWith(".csv");
+    }
 
     private static final int MAX_CSV_ROWS = 10;
 
@@ -34,10 +39,7 @@ public class SoilAnalysisCsvParserImpl implements SoilAnalysisCsvParser {
     );
 
     @Override
-    public List<SoilAnalysis> parse(
-            MultipartFile file,
-            SoilProfile soilProfile
-    ) {
+    public List<SoilAnalysis> parse(MultipartFile file, SoilProfile soilProfile) {
         try (
                 Reader reader = new InputStreamReader(file.getInputStream());
                 CSVParser csvParser = CSVFormat.DEFAULT

@@ -169,14 +169,17 @@ function ImportCsvTab({ soilId, onClose, onSuccess }: ImportCsvTabProps) {
   const uploadMutation = useUploadSoilAnalysisCSV();
 
   const handleFiles = (files: File[]) => {
-    const csvFile = files.find((f) => f.name.endsWith(".csv"));
-    if (!csvFile) {
-      toast.error(t("soils.details.import.invalidCsv"));
+    const allowedExtensions = [".csv", ".xlsx", ".xls"];
+    const validFile = files.find((f) =>
+      allowedExtensions.some((ext) => f.name.toLowerCase().endsWith(ext)),
+    );
+    if (!validFile) {
+      toast.error(t("soils.details.import.invalidFile"));
       return;
     }
 
     uploadMutation.mutate(
-      { soilProfileId: soilId, file: csvFile },
+      { soilProfileId: soilId, file: validFile },
       {
         onSuccess: () => {
           toast.success(t("soils.details.import.parametersImported"));
@@ -204,7 +207,7 @@ function ImportCsvTab({ soilId, onClose, onSuccess }: ImportCsvTabProps) {
     if (e.target.files) handleFiles(Array.from(e.target.files));
   };
 
-  const downloadTemplate = () => {
+  const downloadCSVTemplate = () => {
     const blob = new Blob([SOIL_ANALYSIS_CSV_TEMPLATE], { type: "text/csv" });
     downloadBlob(blob, "soil-parameters-template.csv");
     toast.success(t("soils.details.import.templateDownloaded"));
@@ -235,7 +238,7 @@ function ImportCsvTab({ soilId, onClose, onSuccess }: ImportCsvTabProps) {
       >
         <input
           type="file"
-          accept=".csv"
+          accept=".csv,.xlsx,.xls"
           onChange={handleFileInput}
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
           disabled={uploadMutation.isPending}
@@ -270,13 +273,23 @@ function ImportCsvTab({ soilId, onClose, onSuccess }: ImportCsvTabProps) {
           </div>
         </div>
 
-        <button
-          onClick={downloadTemplate}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-all text-sm"
-        >
-          <FileText className="w-4 h-4" />
-          <span>{t("soils.details.import.downloadTemplate")}</span>
-        </button>
+        <div className="grid grid-cols-2 gap-2">
+          <a
+            href="/templates/soil-analysis-template.xlsx"
+            download="soil-analysis-template.xlsx"
+            className="flex items-center justify-center gap-2 px-3 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-all text-sm"
+          >
+            <FileText className="w-4 h-4" />
+            <span>{t("soils.details.import.downloadExcelTemplate")}</span>
+          </a>
+          <button
+            onClick={downloadCSVTemplate}
+            className="flex items-center justify-center gap-2 px-3 py-2 bg-card border border-border rounded-lg hover:bg-muted transition-all text-sm"
+          >
+            <FileText className="w-4 h-4" />
+            <span>{t("soils.details.import.downloadCsvTemplate")}</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex gap-3 pt-2">

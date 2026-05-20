@@ -7,9 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-public interface SoilAnalysisCsvParser {
-    List<SoilAnalysis> parse(
-            MultipartFile file,
-            SoilProfile soilProfile
-    );
+public interface SoilAnalysisFileParser {
+    boolean supports(String filename);
+    List<SoilAnalysis> parse(MultipartFile file, SoilProfile soilProfile);
 }

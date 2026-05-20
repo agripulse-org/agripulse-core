@@ -10,7 +10,6 @@ import com.agripulse.api.model.exceptions.SoilAnalysisNotFoundException;
 import com.agripulse.api.model.projections.ProfileLastAnalysisProjection;
 import com.agripulse.api.repository.SoilAnalysisRepository;
 import com.agripulse.api.service.PdfGeneratorService;
-import com.agripulse.api.service.SoilAnalysisCsvParser;
 import com.agripulse.api.service.SoilAnalysisService;
 import com.agripulse.api.service.SoilProfileService;
 import lombok.RequiredArgsConstructor;
@@ -42,7 +41,7 @@ public class SoilAnalysisServiceImpl implements SoilAnalysisService {
 
     private final SoilAnalysisRepository soilAnalysisRepository;
     private final SoilProfileService soilProfileService;
-    private final SoilAnalysisCsvParser csvParser;
+    private final SoilAnalysisParserFactory parserFactory;
     private final PdfGeneratorService pdfGeneratorService;
     private final TemplateEngine templateEngine;
     private final Scheduler scheduler;
@@ -88,14 +87,15 @@ public class SoilAnalysisServiceImpl implements SoilAnalysisService {
 
     @Override
     @Transactional
-    public List<SoilAnalysis> uploadCsv(
+    public List<SoilAnalysis> uploadFile(
             UserId userId,
             UUID soilProfileId,
             MultipartFile file
     ) {
         SoilProfile soilProfile = soilProfileService.getProfileById(userId, soilProfileId);
 
-        List<SoilAnalysis> analyses = csvParser.parse(file, soilProfile);
+        String filename = file.getOriginalFilename();
+        List<SoilAnalysis> analyses = parserFactory.getParser(filename).parse(file, soilProfile);
 
         List<SoilAnalysis> saved = soilAnalysisRepository.saveAll(analyses);
 

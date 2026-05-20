@@ -36,7 +36,7 @@ public interface SoilAnalysisService {
             UUID analysisId
     );
 
-    List<SoilAnalysis> uploadCsv(
+    List<SoilAnalysis> uploadFile(
             UserId userId,
             UUID soilProfileId,
             MultipartFile file
