@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { motion, AnimatePresence } from "motion/react";
-import { Layers } from "lucide-react";
-import type { ParseKeys } from "i18next";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useFormatters } from "@/hooks/useFormatters";
 import { CROP_TYPE_MAP } from "@/lib/constants";
+import type { CropType } from "@/lib/constants";
 import type { AnalysisCropRecommendation } from "@/services/soil-analysis/models";
+import { CropDetailPanel } from "./CropDetailPanel";
 
 function scoreTextClass(score: number): string {
   if (score >= 70) return "text-primary";
@@ -30,20 +32,12 @@ export function AnalysisCropRecommendationCard({
   delay,
   imageFallback = "🌱",
 }: AnalysisCropRecommendationCardProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { percent } = useFormatters();
   const [expanded, setExpanded] = useState(false);
 
   const cropMeta = CROP_TYPE_MAP[recommendation.crop];
   const score = recommendation.confidencePercentage;
-  const cropSlug = recommendation.crop;
-
-  const descKey = `cropDetails.${cropSlug}.description` as ParseKeys;
-  const fertKey = `cropDetails.${cropSlug}.fertilizer` as ParseKeys;
-  const insectKey = `cropDetails.${cropSlug}.insects`;
-  const insectContent = i18n.exists(insectKey)
-    ? t(insectKey as ParseKeys)
-    : t("cropDetails.noInsectData");
 
   return (
     <motion.div
@@ -51,9 +45,22 @@ export function AnalysisCropRecommendationCard({
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay }}
-      className="p-6 hover:bg-muted/30 transition-all"
+      className="p-6"
     >
-      <div className="flex items-center justify-between mb-3">
+      {/* Header row */}
+      <div
+        className="flex items-center justify-between mb-3 cursor-pointer select-none"
+        role="button"
+        aria-expanded={expanded}
+        tabIndex={0}
+        onClick={() => setExpanded(!expanded)}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setExpanded(!expanded);
+          }
+        }}
+      >
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted flex items-center justify-center shrink-0">
             {cropMeta?.imageUrl ? (
@@ -80,17 +87,18 @@ export function AnalysisCropRecommendationCard({
             <div className={`text-2xl mb-1 ${scoreTextClass(score)}`}>{percent(score)}</div>
             <p className="text-xs text-muted-foreground">{t("analysis.details.compatibility")}</p>
           </div>
-          <button
-            onClick={() => setExpanded(!expanded)}
-            className="p-1.5 rounded-md hover:bg-muted transition-colors mt-1"
-            aria-label={t("cropDetails.toggleDetails")}
-            aria-expanded={expanded}
-          >
-            <Layers className="w-4 h-4 text-muted-foreground" />
-          </button>
+          <div className="p-1.5 rounded-md hover:bg-muted transition-colors mt-1">
+            <ChevronDown
+              className={cn(
+                "w-4 h-4 text-muted-foreground transition-transform duration-200",
+                expanded && "rotate-180",
+              )}
+            />
+          </div>
         </div>
       </div>
 
+      {/* Score bar */}
       <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
@@ -100,6 +108,7 @@ export function AnalysisCropRecommendationCard({
         />
       </div>
 
+      {/* Expanded detail panel */}
       <AnimatePresence>
         {expanded && (
           <motion.div
@@ -109,36 +118,7 @@ export function AnalysisCropRecommendationCard({
             transition={{ duration: 0.25, ease: "easeInOut" }}
             style={{ overflow: "hidden" }}
           >
-            <div className="mt-4 pt-4 border-t border-border space-y-4">
-              <div>
-                <h4 className="text-sm font-medium text-foreground mb-1">
-                  {t("cropDetails.description")}
-                </h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {i18n.exists(descKey) ? String(t(descKey)) : ""}
-                </p>
-              </div>
-
-              <div className="border-t border-border/50" />
-
-              <div>
-                <h4 className="text-sm font-medium text-foreground mb-1">
-                  {t("cropDetails.fertilizer")}
-                </h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {i18n.exists(fertKey) ? String(t(fertKey)) : ""}
-                </p>
-              </div>
-
-              <div className="border-t border-border/50" />
-
-              <div>
-                <h4 className="text-sm font-medium text-foreground mb-1">
-                  {t("cropDetails.insects")}
-                </h4>
-                <p className="text-sm text-muted-foreground leading-relaxed">{insectContent}</p>
-              </div>
-            </div>
+            <CropDetailPanel cropSlug={recommendation.crop as CropType} />
           </motion.div>
         )}
       </AnimatePresence>
