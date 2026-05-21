@@ -1,0 +1,99 @@
+x-tailscale: &tailscale
+  image: tailscale/tailscale:latest
+  devices:
+    - /dev/net/tun:/dev/net/tun
+  cap_add:
+    - net_admin
+    - sys_module
+  restart: unless-stopped
+  healthcheck:
+    test:
+      [
+        "CMD",
+        "wget",
+        "--spider",
+        "http://localhost:9002/healthz",
+        "-T",
+        "5",
+        "-O",
+        "/dev/null",
+      ]
+    interval: 120s
+    retries: 3
+    start_period: 15s
+    start_interval: 2s
+    timeout: 5s
+
+services:
+  ts-core:
+    <<: *tailscale
+    hostname: agripulse-core
+    volumes:
+      - tailscale_core_data:/var/lib/tailscale
+      - /srv/tailscale/configs:/config:ro
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_SERVE_CONFIG=/config/agripulse-core.json
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_USERSPACE=false
+
+  ts-ai:
+    <<: *tailscale
+    hostname: agripulse-ai
+    volumes:
+      - tailscale_ai_data:/var/lib/tailscale
+      - /srv/tailscale/configs:/config:ro
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_SERVE_CONFIG=/config/agripulse-ai.json
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_USERSPACE=false
+
+  ts-gotenberg:
+    <<: *tailscale
+    hostname: gotenberg
+    volumes:
+      - tailscale_gotenberg_data:/var/lib/tailscale
+      - /srv/tailscale/configs:/config:ro
+    environment:
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_SERVE_CONFIG=/config/gotenberg.json
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_USERSPACE=false
+
+  api:
+    container_name: agripulse-core
+    image: ghcr.io/agripulse-org/agripulse-core/backend
+    restart: unless-stopped
+    depends_on:
+      - ts-core
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
+      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
+      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      - AGRIPULSE_AI_BASE_URL=http://ai-service:8000
+      - GOTENBERG_BASE_URL=http://gotenberg-app:3000
+
+  ai-service:
+    container_name: agripulse-ai
+    image: ghcr.io/agripulse-org/agripulse-ai
+    restart: unless-stopped
+    depends_on:
+      - ts-ai
+
+  gotenberg-app:
+    container_name: gotenberg
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+    depends_on:
+      - ts-gotenberg
+
+volumes:
+  tailscale_core_data:
+  tailscale_ai_data:
+  tailscale_gotenberg_data:
