@@ -12,6 +12,7 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.support.RestClientAdapter;
@@ -53,13 +54,11 @@ public class HttpClientsConfig {
 
         String baseUrl = UriComponentsBuilder.fromUriString(cfg.getBaseUrl()).queryParam("appid", cfg.getApiKey()).build().toUriString();
 
-        OpenWeatherClient real = buildHttpClient(
-                baseUrl,
-                OPENWEATHER_CONNECT_TIMEOUT,
-                OPENWEATHER_READ_TIMEOUT,
-                null,
-                OpenWeatherClient.class
-        );
+        OpenWeatherClient real = httpClientBuilder(OpenWeatherClient.class)
+                .baseUrl(baseUrl)
+                .connectTimeout(OPENWEATHER_CONNECT_TIMEOUT)
+                .readTimeout(OPENWEATHER_READ_TIMEOUT)
+                .build();
 
         return circuitBreakerProxy(real, new OpenWeatherClientFallback(), cbRegistry.circuitBreaker("openweather"), OpenWeatherClient.class);
     }
@@ -68,37 +67,32 @@ public class HttpClientsConfig {
     public SoilGridsClient soilGridsClient(ExternalServiceProperties props, CircuitBreakerRegistry cbRegistry) {
         ExternalServiceProperties.Soilgrids cfg = props.getSoilgrids();
 
-        SoilGridsClient real = buildHttpClient(
-                cfg.getBaseUrl(),
-                SOILGRIDS_CONNECT_TIMEOUT,
-                SOILGRIDS_READ_TIMEOUT,
-                null,
-                SoilGridsClient.class
-        );
+        SoilGridsClient real = httpClientBuilder(SoilGridsClient.class)
+                .baseUrl(cfg.getBaseUrl())
+                .connectTimeout(SOILGRIDS_CONNECT_TIMEOUT)
+                .readTimeout(SOILGRIDS_READ_TIMEOUT)
+                .build();
 
         return circuitBreakerProxy(real, new SoilGridsClientFallback(), cbRegistry.circuitBreaker("soilgrids"), SoilGridsClient.class);
     }
 
     @Bean
     public GotenbergClient gotenbergClient(ExternalServiceProperties props) {
-        return buildHttpClient(
-                props.getGotenberg().getBaseUrl(),
-                GOTENBERG_CONNECT_TIMEOUT,
-                GOTENBERG_READ_TIMEOUT,
-                null,
-                GotenbergClient.class
-        );
+        return httpClientBuilder(GotenbergClient.class)
+                .baseUrl(props.getGotenberg().getBaseUrl())
+                .connectTimeout(GOTENBERG_CONNECT_TIMEOUT)
+                .readTimeout(GOTENBERG_READ_TIMEOUT)
+                .build();
     }
 
     @Bean
     public AgriPulseAiClient agriPulseAiClient(ExternalServiceProperties props) {
-        return buildHttpClient(
-                props.getAgripulseai().getBaseUrl(),
-                AGRIPULSE_AI_CONNECT_TIMEOUT,
-                AGRIPULSE_AI_READ_TIMEOUT,
-                null,
-                AgriPulseAiClient.class
-        );
+        return httpClientBuilder(AgriPulseAiClient.class)
+                .baseUrl(props.getAgripulseai().getBaseUrl())
+                .connectTimeout(AGRIPULSE_AI_CONNECT_TIMEOUT)
+                .readTimeout(AGRIPULSE_AI_READ_TIMEOUT)
+                .version(HttpClient.Version.HTTP_1_1)
+                .build();
     }
 
     @SuppressWarnings("unchecked")
@@ -118,18 +112,40 @@ public class HttpClientsConfig {
         });
     }
 
-    private <T> T buildHttpClient(String baseUrl, Duration connectTimeout, Duration readTimeout, org.springframework.http.client.ClientHttpRequestInterceptor interceptor, Class<T> clientType) {
-        HttpClient httpClient = HttpClient.newBuilder().connectTimeout(connectTimeout).build();
-        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
-        factory.setReadTimeout(readTimeout);
+    private static final class HttpClientBuilder<T> {
+        private final Class<T> clientType;
+        private String baseUrl;
+        private Duration connectTimeout;
+        private Duration readTimeout;
+        private ClientHttpRequestInterceptor interceptor;
+        private HttpClient.Version version;
 
-        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl).requestFactory(factory);
-
-        if (interceptor != null) {
-            builder.requestInterceptor(interceptor);
+        private HttpClientBuilder(Class<T> clientType) {
+            this.clientType = clientType;
         }
 
-        return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(builder.build())).build().createClient(clientType);
+        HttpClientBuilder<T> baseUrl(String baseUrl) { this.baseUrl = baseUrl; return this; }
+        HttpClientBuilder<T> connectTimeout(Duration t) { this.connectTimeout = t; return this; }
+        HttpClientBuilder<T> readTimeout(Duration t) { this.readTimeout = t; return this; }
+        HttpClientBuilder<T> interceptor(ClientHttpRequestInterceptor i) { this.interceptor = i; return this; }
+        HttpClientBuilder<T> version(HttpClient.Version v) { this.version = v; return this; }
+
+        T build() {
+            HttpClient.Builder httpClientBuilder = HttpClient.newBuilder().connectTimeout(connectTimeout);
+            if (version != null) httpClientBuilder.version(version);
+
+            JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClientBuilder.build());
+            factory.setReadTimeout(readTimeout);
+
+            RestClient.Builder restClientBuilder = RestClient.builder().baseUrl(baseUrl).requestFactory(factory);
+            if (interceptor != null) restClientBuilder.requestInterceptor(interceptor);
+
+            return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restClientBuilder.build())).build().createClient(clientType);
+        }
+    }
+
+    private static <T> HttpClientBuilder<T> httpClientBuilder(Class<T> clientType) {
+        return new HttpClientBuilder<>(clientType);
     }
 
 }
