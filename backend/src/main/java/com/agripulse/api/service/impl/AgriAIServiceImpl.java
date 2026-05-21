@@ -1,6 +1,7 @@
 package com.agripulse.api.service.impl;
 
 import com.agripulse.api.dto.chat.SoilContext;
+import com.agripulse.api.dto.chat.SoilContext.AnalysisContext;
 import com.agripulse.api.model.domain.ChatMessage;
 import com.agripulse.api.model.enums.ChatRole;
 import com.agripulse.api.service.AgriAIService;
@@ -30,6 +31,8 @@ public class AgriAIServiceImpl implements AgriAIService {
             - Irrigation: techniques, scheduling, water management
             - Pest and disease management: identification, prevention, organic and conventional treatments
             - General farming best practices and sustainable agriculture
+
+            When a soil profile context block is provided, weigh all three sources equally: the farmer's own observations and notes, the soil profile description, and the most recent analysis results (soil properties, climate data, crop recommendations). Lead with practical advice grounded in the farmer's situation; cite specific numbers from the analysis only when they are directly relevant to the question.
 
             Rules you must always follow:
             1. ONLY answer questions directly related to agriculture, farming, crops, soil, and horticulture.
@@ -71,14 +74,15 @@ public class AgriAIServiceImpl implements AgriAIService {
                 : "";
 
         String notes = ctx.recentNotes().isEmpty() ? "" : buildNotesSection(ctx.recentNotes());
+        String analysis = ctx.lastAnalysis() != null ? buildAnalysisSection(ctx.lastAnalysis()) : "";
 
         return """
                 --- Soil Profile Context ---
-                You are assisting the farmer with questions related to their registered soil profile. Use this context to give more personalized and relevant advice.
+                Use the information below as background to give more personalised advice. Prioritise the farmer's own observations when they are present. The analysis data is supplementary — reference specific values only when they add value to the answer.
 
                 Profile: %s
                 Location: %s
-                %s%s""".formatted(ctx.name(), location, description, notes);
+                %s%s%s""".formatted(ctx.name(), location, description, notes, analysis);
     }
 
     private String buildNotesSection(List<SoilContext.NoteContext> notes) {
@@ -91,6 +95,57 @@ public class AgriAIServiceImpl implements AgriAIService {
             sb.append("%d. %s%s\n   %s\n".formatted(i + 1, note.title(), tags, note.description()));
         }
         return sb.toString();
+    }
+
+    private String buildAnalysisSection(AnalysisContext a) {
+        var sb = new StringBuilder("\n--- Last Soil Analysis (");
+        sb.append(a.analysisDate()).append(") ---\n");
+        sb.append("Depth: ").append(a.soilDepth());
+        if (a.soilTexture() != null) sb.append(" | Texture: ").append(a.soilTexture());
+        sb.append("\n");
+
+        sb.append("Soil properties:\n");
+        appendIfPresent(sb, "  pH", a.ph(), "");
+        appendIfPresent(sb, "  Nitrogen", a.nitrogen(), "%");
+        appendIfPresent(sb, "  CEC", a.cec(), " mmol_c/kg");
+        appendIfPresent(sb, "  Organic Carbon", a.organicCarbon(), "%");
+        appendIfPresent(sb, "  Sand", a.sandContent(), "%");
+        appendIfPresent(sb, "  Silt", a.siltContent(), "%");
+        appendIfPresent(sb, "  Clay", a.clayContent(), "%");
+        appendIfPresent(sb, "  Bulk Density", a.bulkDensity(), " g/cm³");
+        appendIfPresent(sb, "  Coarse Fragments", a.coarseFragments(), "%");
+        appendIfPresent(sb, "  Plant Available Water", a.plantAvailableWater(), " mm/m");
+
+        boolean hasWeather = a.temperatureAvgC() != null || a.avgHumidityPercent() != null || a.totalPrecipitationMm() != null;
+        if (hasWeather) {
+            sb.append("Climate data:\n");
+            if (a.temperatureAvgC() != null) {
+                sb.append("  Temperature: avg ").append(fmt(a.temperatureAvgC())).append("°C");
+                if (a.temperatureMinC() != null) sb.append(", min ").append(fmt(a.temperatureMinC())).append("°C");
+                if (a.temperatureMaxC() != null) sb.append(", max ").append(fmt(a.temperatureMaxC())).append("°C");
+                sb.append("\n");
+            }
+            appendIfPresent(sb, "  Avg Humidity", a.avgHumidityPercent(), "%");
+            appendIfPresent(sb, "  Total Precipitation", a.totalPrecipitationMm(), " mm");
+        }
+
+        if (!a.cropRecommendations().isEmpty()) {
+            sb.append("Crop recommendations:\n");
+            for (int i = 0; i < a.cropRecommendations().size(); i++) {
+                var rec = a.cropRecommendations().get(i);
+                sb.append("  %d. %s – %.1f%%\n".formatted(i + 1, rec.crop(), rec.confidencePercentage()));
+            }
+        }
+
+        return sb.toString();
+    }
+
+    private void appendIfPresent(StringBuilder sb, String label, Double value, String unit) {
+        if (value != null) sb.append(label).append(": ").append(fmt(value)).append(unit).append("\n");
+    }
+
+    private String fmt(double value) {
+        return "%.2f".formatted(value);
     }
 
     private static final String TITLE_SYSTEM_PROMPT = """

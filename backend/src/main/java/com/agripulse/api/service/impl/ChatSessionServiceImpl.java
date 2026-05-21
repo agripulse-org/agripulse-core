@@ -7,8 +7,10 @@ import com.agripulse.api.model.enums.ChatRole;
 import com.agripulse.api.model.exceptions.ChatSessionNotFoundException;
 import com.agripulse.api.model.exceptions.SoilProfileNotFoundException;
 import com.agripulse.api.model.projections.ChatSessionWithStats;
+import com.agripulse.api.model.enums.AnalysisStatus;
 import com.agripulse.api.repository.ChatMessageRepository;
 import com.agripulse.api.repository.ChatSessionRepository;
+import com.agripulse.api.repository.SoilAnalysisRepository;
 import com.agripulse.api.repository.SoilNoteRepository;
 import com.agripulse.api.repository.SoilProfileRepository;
 import com.agripulse.api.service.AgriAIService;
@@ -37,6 +39,7 @@ public class ChatSessionServiceImpl implements ChatSessionService {
     private final ChatMessageRepository chatMessageRepository;
     private final SoilProfileRepository soilProfileRepository;
     private final SoilNoteRepository soilNoteRepository;
+    private final SoilAnalysisRepository soilAnalysisRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -102,7 +105,10 @@ public class ChatSessionServiceImpl implements ChatSessionService {
         SoilContext soilContext = null;
         if (soilProfile != null) {
             List<SoilNote> notes = soilNoteRepository.findTop5BySoilProfileIdOrderByCreatedAtDesc(soilProfile.getId());
-            soilContext = SoilContext.from(soilProfile, notes);
+            SoilAnalysis lastAnalysis = soilAnalysisRepository
+                    .findFirstBySoilProfile_IdAndStatusOrderByCreatedAtDesc(soilProfile.getId(), AnalysisStatus.FINISHED)
+                    .orElse(null);
+            soilContext = SoilContext.from(soilProfile, notes, lastAnalysis);
         }
 
         StringBuilder buffer = new StringBuilder();

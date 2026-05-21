@@ -35,6 +35,8 @@ public interface SoilAnalysisRepository extends JpaRepository<SoilAnalysis, UUID
             AnalysisStatus status
     );
 
+    Optional<SoilAnalysis> findFirstBySoilProfile_IdAndStatusOrderByCreatedAtDesc(UUID soilProfileId, AnalysisStatus status);
+
     @Query("""
             SELECT a.soilProfile.id as soilProfileId, MAX(a.createdAt) as lastAnalysisAt
             FROM SoilAnalysis a
