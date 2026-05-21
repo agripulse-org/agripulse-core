@@ -58,7 +58,7 @@ export type CropTypeMeta = {
   imageUrl?: string;
 };
 
-export const CROP_TYPE_MAP: Partial<Record<string, CropTypeMeta>> = {
+export const CROP_TYPE_MAP = {
   wheat: {
     nameKey: "crops.wheat",
     descriptionKey: "crops.wheat.description",
@@ -124,4 +124,66 @@ export const CROP_TYPE_MAP: Partial<Record<string, CropTypeMeta>> = {
     descriptionKey: "crops.peach.description",
     imageUrl: "/crops/peach.webp",
   },
+} satisfies Record<string, CropTypeMeta>;
+
+export type CropType = keyof typeof CROP_TYPE_MAP;
+
+export type PlantCategory = "grain" | "oilseed" | "legume" | "root" | "vegetable" | "fruit-tree";
+
+export const CROP_CATEGORY: Partial<Record<string, PlantCategory>> = {
+  wheat: "grain",
+  barley: "grain",
+  rye: "grain",
+  oats: "grain",
+  corn: "grain",
+  rapeseed: "oilseed",
+  sunflower: "oilseed",
+  soybean: "legume",
+  potato: "root",
+  sugar_beet: "root",
+  tomato: "vegetable",
+  cherry: "fruit-tree",
+  peach: "fruit-tree",
+};
+
+export type CropSeasonVariant = {
+  labelKey: string;
+  planting?: number[];
+  harvest?: number[];
+  dormancy?: number[];
+  flowering?: number[];
+};
+
+export const CROP_SEASON: Partial<Record<string, CropSeasonVariant[]>> = {
+  wheat: [
+    { labelKey: "cropInfo.season.winter", planting: [9, 10], harvest: [5, 6] },
+    { labelKey: "cropInfo.season.spring", planting: [2, 3], harvest: [6, 7] },
+  ],
+  barley: [
+    { labelKey: "cropInfo.season.winter", planting: [9, 10], harvest: [5, 6] },
+    { labelKey: "cropInfo.season.spring", planting: [2, 3], harvest: [6, 7] },
+  ],
+  rye: [{ labelKey: "cropInfo.season.winter", planting: [8, 9], harvest: [5, 6] }],
+  oats: [{ labelKey: "cropInfo.season.spring", planting: [2, 3], harvest: [6, 7] }],
+  corn: [{ labelKey: "cropInfo.season.main", planting: [3, 4], harvest: [8, 9, 10] }],
+  rapeseed: [
+    { labelKey: "cropInfo.season.winter", planting: [7, 8], harvest: [6, 7] },
+    { labelKey: "cropInfo.season.spring", planting: [3, 4], harvest: [6, 7] },
+  ],
+  sunflower: [{ labelKey: "cropInfo.season.main", planting: [3, 4], harvest: [8, 9] }],
+  soybean: [{ labelKey: "cropInfo.season.main", planting: [4, 5], harvest: [9, 10] }],
+  potato: [{ labelKey: "cropInfo.season.main", planting: [3, 4], harvest: [8, 9] }],
+  sugar_beet: [{ labelKey: "cropInfo.season.main", planting: [2, 3], harvest: [9, 10] }],
+  tomato: [{ labelKey: "cropInfo.season.main", planting: [3, 4], harvest: [6, 7, 8, 9] }],
+  cherry: [
+    { labelKey: "cropInfo.season.main", flowering: [3], harvest: [5, 6], dormancy: [0, 1, 10, 11] },
+  ],
+  peach: [
+    {
+      labelKey: "cropInfo.season.main",
+      flowering: [2, 3],
+      harvest: [6, 7, 8],
+      dormancy: [0, 1, 2, 10, 11],
+    },
+  ],
 };

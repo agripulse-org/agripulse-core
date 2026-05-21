@@ -1,8 +1,13 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useFormatters } from "@/hooks/useFormatters";
 import { CROP_TYPE_MAP } from "@/lib/constants";
+import type { CropType } from "@/lib/constants";
 import type { AnalysisCropRecommendation } from "@/services/soil-analysis/models";
+import { CropDetailPanel } from "./CropDetailPanel";
 
 function scoreTextClass(score: number): string {
   if (score >= 70) return "text-primary";
@@ -29,6 +34,7 @@ export function AnalysisCropRecommendationCard({
 }: AnalysisCropRecommendationCardProps) {
   const { t } = useTranslation();
   const { percent } = useFormatters();
+  const [expanded, setExpanded] = useState(false);
 
   const cropMeta = CROP_TYPE_MAP[recommendation.crop];
   const score = recommendation.confidencePercentage;
@@ -40,9 +46,22 @@ export function AnalysisCropRecommendationCard({
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ delay }}
-      className="p-6 hover:bg-muted/30 transition-all"
+      className="p-6"
     >
-      <div className="flex items-center justify-between mb-3">
+      {/* Header row */}
+      <div
+        className="flex items-center justify-between mb-3 cursor-pointer select-none"
+        role="button"
+        aria-expanded={expanded}
+        tabIndex={0}
+        onClick={() => setExpanded(!expanded)}
+        onKeyDown={(e: React.KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            setExpanded(!expanded);
+          }
+        }}
+      >
         <div className="flex items-center gap-4">
           <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted flex items-center justify-center shrink-0">
             {cropMeta?.imageUrl ? (
@@ -64,12 +83,23 @@ export function AnalysisCropRecommendationCard({
           </div>
         </div>
 
-        <div className="text-right shrink-0 ml-4">
-          <div className={`text-2xl mb-1 ${scoreTextClass(score)}`}>{percent(score)}</div>
-          <p className="text-xs text-muted-foreground">{t("analysis.details.compatibility")}</p>
+        <div className="flex items-start gap-3 shrink-0 ml-4">
+          <div className="text-right">
+            <div className={`text-2xl mb-1 ${scoreTextClass(score)}`}>{percent(score)}</div>
+            <p className="text-xs text-muted-foreground">{t("analysis.details.compatibility")}</p>
+          </div>
+          <div className="p-1.5 rounded-md hover:bg-muted transition-colors mt-1">
+            <ChevronDown
+              className={cn(
+                "w-4 h-4 text-muted-foreground transition-transform duration-200",
+                expanded && "rotate-180",
+              )}
+            />
+          </div>
         </div>
       </div>
 
+      {/* Score bar */}
       <div className="w-full h-3 bg-muted rounded-full overflow-hidden">
         <motion.div
           initial={{ width: 0 }}
@@ -78,6 +108,21 @@ export function AnalysisCropRecommendationCard({
           className={`h-full ${scoreColorClass(score)} rounded-full`}
         />
       </div>
+
+      {/* Expanded detail panel */}
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeInOut" }}
+            style={{ overflow: "hidden" }}
+          >
+            <CropDetailPanel cropSlug={recommendation.crop as CropType} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
