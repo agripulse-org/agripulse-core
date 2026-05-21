@@ -30,7 +30,7 @@ export function CropDetailPanel({ cropSlug }: CropDetailPanelProps) {
   return (
     <div className="mt-4 -mx-6 px-6 pb-5 pt-4 border-t border-primary/20 space-y-5">
       {i18n.exists(introKey, { ns: "crops" }) && (
-        <p className="text-sm leading-relaxed text-foreground">t(introKey)</p>
+        <p className="text-sm leading-relaxed text-foreground">{String(t(introKey))}</p>
       )}
 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
