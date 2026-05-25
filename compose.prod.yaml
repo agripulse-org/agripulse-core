@@ -7,17 +7,7 @@ x-tailscale: &tailscale
     - sys_module
   restart: unless-stopped
   healthcheck:
-    test:
-      [
-        "CMD",
-        "wget",
-        "--spider",
-        "http://localhost:9002/healthz",
-        "-T",
-        "5",
-        "-O",
-        "/dev/null",
-      ]
+    test: "tailscale status --peers=false --json | grep -q 'Online.*true'"
     interval: 120s
     retries: 3
     start_period: 15s
@@ -30,12 +20,11 @@ services:
     hostname: agripulse-core
     volumes:
       - tailscale_core_data:/var/lib/tailscale
-      - /srv/tailscale/configs:/config:ro
+      - ${TAILSCALE_CONFIG_DIR:-./infra/tailscale-configs}:/config:ro
     environment:
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_AUTHKEY=${TS_AUTHKEY}
       - TS_SERVE_CONFIG=/config/agripulse-core.json
-      - TS_ENABLE_HEALTH_CHECK=true
       - TS_USERSPACE=false
 
   ts-ai:
@@ -43,12 +32,11 @@ services:
     hostname: agripulse-ai
     volumes:
       - tailscale_ai_data:/var/lib/tailscale
-      - /srv/tailscale/configs:/config:ro
+      - ${TAILSCALE_CONFIG_DIR:-./infra/tailscale-configs}:/config:ro
     environment:
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_AUTHKEY=${TS_AUTHKEY}
       - TS_SERVE_CONFIG=/config/agripulse-ai.json
-      - TS_ENABLE_HEALTH_CHECK=true
       - TS_USERSPACE=false
 
   ts-gotenberg:
@@ -56,12 +44,11 @@ services:
     hostname: gotenberg
     volumes:
       - tailscale_gotenberg_data:/var/lib/tailscale
-      - /srv/tailscale/configs:/config:ro
+      - ${TAILSCALE_CONFIG_DIR:-./infra/tailscale-configs}:/config:ro
     environment:
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_AUTHKEY=${TS_AUTHKEY}
       - TS_SERVE_CONFIG=/config/gotenberg.json
-      - TS_ENABLE_HEALTH_CHECK=true
       - TS_USERSPACE=false
 
   api:
