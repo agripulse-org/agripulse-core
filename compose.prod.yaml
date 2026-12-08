@@ -51,18 +51,30 @@ services:
       - TS_SERVE_CONFIG=/config/gotenberg.json
       - TS_USERSPACE=false
 
+  db:
+    image: postgres:18
+    container_name: agripulse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: agripulse
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
   api:
     container_name: agripulse-core
     image: ghcr.io/agripulse-org/agripulse-core/backend
     restart: unless-stopped
     depends_on:
       - ts-core
+      - db
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY}
-      - SPRING_DATASOURCE_URL=${SPRING_DATASOURCE_URL}
-      - SPRING_DATASOURCE_USERNAME=${SPRING_DATASOURCE_USERNAME}
-      - SPRING_DATASOURCE_PASSWORD=${SPRING_DATASOURCE_PASSWORD}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/agripulse
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-postgres}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       - AGRIPULSE_AI_BASE_URL=http://ai-service:8000
       - GOTENBERG_BASE_URL=http://gotenberg-app:3000
 
@@ -84,3 +96,4 @@ volumes:
   tailscale_core_data:
   tailscale_ai_data:
   tailscale_gotenberg_data:
+  postgres_data:
